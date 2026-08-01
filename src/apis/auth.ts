@@ -8,7 +8,7 @@ const loginJwt = async ({
     password: string;
 }): Promise<any> => {
     try {
-        const response = await axiosInstance.post("/login", {
+        const response = await axiosInstance.post("/users/login", {
             email,
             password
         })
