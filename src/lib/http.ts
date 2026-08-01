@@ -2,7 +2,7 @@ import axios from "axios";
 import { getAuthToken, isAuth } from "./auth";
 
 const axiosInstance = axios.create({
-  baseURL: `${process.env.NEXT_PUBLIC_BACKEND_BASE_URL}`,
+  baseURL: `${process.env.NEXT_PUBLIC_API_URL}`,
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
