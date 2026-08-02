@@ -1,37 +1,45 @@
-import { create } from 'zustand';
-import { getAuthUser } from "../lib/auth"
-import { persist, createJSONStorage } from 'zustand/middleware';
-type AuthState = {
-  user: any;
-  initializeUser: () => void;
-  setUser: (u: any) => void;
-  clearUser: () => void;
-};
+import { create } from "zustand";
 
-export const useAuthStore = create<AuthState>()(
-  persist(
-    ((set) => ({
-      user: null,
-
-      initializeUser: () => {
-        const user = getAuthUser();
-        set({ user });
-      },
-
-      setUser: (u) => set({ user: u }),
-      clearUser: () => set({ user: null }),
-    })),
-    {
-      name: "auth-user",
-      storage: createJSONStorage(() => localStorage)
-    }
-  )
-);
-
-if (typeof window !== 'undefined') {
-  window.addEventListener('storage', (event) => {
-    if (event.key === 'auth-user') {
-      useAuthStore.persist.rehydrate();
-    }
-  });
+export interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
 }
+
+interface AuthState {
+  accessToken: string | null;
+  user: AuthUser | null;
+  initialized: boolean;
+
+  setSession: (
+    accessToken: string,
+    user: AuthUser,
+  ) => void;
+
+  clearSession: () => void;
+  setInitialized: (value: boolean) => void;
+}
+
+export const useAuthStore =
+  create<AuthState>((set) => ({
+    accessToken: null,
+    user: null,
+    initialized: false,
+
+    setSession: (accessToken, user) =>
+      set({
+        accessToken,
+        user,
+      }),
+
+    clearSession: () =>
+      set({
+        accessToken: null,
+        user: null,
+      }),
+
+    setInitialized: (initialized) =>
+      set({
+        initialized,
+      }),
+  }));

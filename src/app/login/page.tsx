@@ -1,7 +1,6 @@
 "use client";
 
 import { useLogin } from "@/hooks/core/https/useAuthQuery";
-import { setAuth } from "@/lib/auth";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
@@ -10,35 +9,13 @@ import { Alert } from "@/components/ui/alert";
 import { Loader2 } from "lucide-react";
 
 function Login() {
-  const { mutate: login, data, isPending } = useLogin();
+  const { mutate: login, isPending } = useLogin();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState<string | null>(null);
   const [isReloading, setIsReloading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [authUser, setAuthUser] = useState(null);
   const router = useRouter();
-
-  useEffect(() => {
-    if (data) {
-      if (data.success) {
-        setAuthUser({ ...data.user });
-      } else {
-        setAuthError(data?.message);
-        setTimeout(() => setAuthError(null), 3000);
-      }
-    }
-  }, [data]);
-
-  useEffect(() => {
-    if (authUser) {
-      setAuth(data);
-      setIsReloading(true);
-      setTimeout(() => {
-        router.push("/products");
-      }, 100);
-    }
-  }, [authUser]);
 
   const handleLogin = () => {
     setAuthError(null);
@@ -69,7 +46,23 @@ function Login() {
     }
 
     // Call login mutation if all validations pass
-    login({ email: trimmedEmail, password: trimmedPassword });
+    login(
+      { email: trimmedEmail, password: trimmedPassword },
+      {
+        onSuccess: (res) => {
+          if (res.data.success) {
+            setIsReloading(true);
+            setTimeout(() => {
+              router.push("/products");
+            }, 100);
+          }
+        },
+        onError: (err) => {
+          setAuthError(err.response?.data?.message);
+          setTimeout(() => setAuthError(null), 3000);
+        },
+      }
+    );
   };
 
   if (isReloading) {
