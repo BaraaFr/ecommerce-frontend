@@ -1,32 +1,42 @@
 "use client";
-import React, {
-  useState,
-  ReactNode,
-  useContext,
-  createContext,
-} from "react";
-import { AuthContextInterface } from "../interfaces/AuthContextInterface";
 
-const AuthContext = createContext<AuthContextInterface>(
-  {} as AuthContextInterface
-);
+import { useEffect, type ReactNode } from "react";
 
-function AuthProvider({ children }: { children: ReactNode }) {
-  const [isLoading, setIsLoading] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+import { useAuthStore } from "@/stores/auth-store";
+import { bootstrapSession } from "@/lib/http";
+import { usePathname } from "next/navigation";
 
-  return (
-    <AuthContext.Provider
-      value={{
-        isLoading,
-        isAuthenticated,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
+interface AuthBootstrapProps {
+  children: ReactNode;
 }
 
-const useAuth = () => useContext(AuthContext);
+export function AuthBootstrap({ children }: AuthBootstrapProps) {
+  const pathname = usePathname();
 
-export { AuthProvider, useAuth };
+  const initialized = useAuthStore((state) => state.initialized);
+
+  const setInitialized = useAuthStore((state) => state.setInitialized);
+
+  useEffect(() => {
+    /*
+     * There is normally no refresh token before logging in,
+     * so do not call /refresh from the login page.
+     */
+    if (pathname === "/login") {
+      setInitialized(true);
+      return;
+    }
+
+    void bootstrapSession();
+  }, [pathname, setInitialized]);
+
+  if (!initialized) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        Restoring session...
+      </div>
+    );
+  }
+
+  return children;
+}

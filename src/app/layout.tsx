@@ -1,6 +1,7 @@
 import "./globals.css";
 import React from "react";
 import { Providers } from "../components/Providers";
+import { Toaster } from "@/components/ui/toast";
 
 async function RootLayout({
   children,
@@ -10,7 +11,10 @@ async function RootLayout({
   return (
     <html lang="en">
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          <Toaster />
+          {children}
+        </Providers>
       </body>
     </html>
   );

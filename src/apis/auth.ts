@@ -1,21 +1,38 @@
-import axiosInstance from "../lib/http"
+import { apiClient, refreshClient } from "@/lib/http";
+import { useAuthStore } from "@/stores/auth-store";
+import { LoginInput } from "@/types";
 
-const loginJwt = async ({
-    email,
-    password
-}:{
-    email: string;
-    password: string;
-}): Promise<any> => {
-    try {
-        const response = await axiosInstance.post("/users/login", {
-            email,
-            password
-        })
-        return response.data.data
-    } catch (error: any) {
-        throw new Error(error.response.data.message || error.message || "Login failed");
-    }
+export async function login(
+  input: LoginInput,
+): Promise<any> {
+  const response = await apiClient.post(
+    "/users/login",
+    input,
+  );
+
+  const {
+    user,
+    accessToken,
+  } = response.data.data;
+
+  useAuthStore
+    .getState()
+    .setSession(accessToken, user);
+  return response 
 }
 
-export { loginJwt };
+export async function logout(): Promise<void> {
+  try {
+    await refreshClient.post("/users/logout");
+  } finally {
+    useAuthStore
+      .getState()
+      .clearSession();
+
+    if (typeof window !== "undefined") {
+      window.location.replace("/login");
+    }
+  }
+}
+
+
