@@ -90,6 +90,7 @@ function Login() {
           <Input
             id="email"
             type="email"
+            className={`${authError ? "border-destructive" : ""}`}
             placeholder="Enter your email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -101,8 +102,15 @@ function Login() {
           </label>
           <Input
             id="password"
+            className={`${authError ? "border-destructive" : ""}`}
             type={showPassword ? "text" : "password"}
             placeholder="Enter your password"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                handleLogin();
+              }
+            }}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
