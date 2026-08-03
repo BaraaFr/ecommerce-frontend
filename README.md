@@ -764,7 +764,7 @@ AI_USAGE.md
 ## Backend Repository
 
 ```text
-<backend-repository-url>
+<https://github.com/BaraaFr/ecommerce-backend>
 ```
 
 Replace the placeholder with the final GitHub backend repository link.
